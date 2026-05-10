@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pop Stall — Tell Us About You</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --ink: #1A1209;
+    --terracotta: #C4552A;
+    --terracotta-light: #E8794A;
+    --sage: #7A9E7E;
+    --warm-grey: #8C7B6B;
+    --card-bg: #FFFDF8;
+    --border: #E2D9CC;
+    --selected-bg: #FDF1EA;
+    --selected-border: #C4552A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background-image:
+      radial-gradient(ellipse at 80% 10%, rgba(196,85,42,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 10% 90%, rgba(122,158,126,0.07) 0%, transparent 50%);
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 580px;
+    position: relative;
+  }
+
+  /* Top brand strip */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--terracotta);
+  }
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--terracotta);
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 32px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .progress-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+  }
+  .progress-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: var(--warm-grey);
+  }
+  .progress-bar-bg {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--terracotta);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 40px 36px;
+    box-shadow: 0 4px 40px rgba(26,18,9,0.06), 0 1px 4px rgba(26,18,9,0.04);
+  }
+
+  /* Question */
+  .q-number {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .q-hint {
+    font-size: 13px;
+    color: var(--warm-grey);
+    font-weight: 300;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  /* Options grid */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .options.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--selected-bg);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .opt:hover { border-color: #C4886A; transform: translateY(-1px); }
+  .opt.selected {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+  }
+  .opt.selected::before { opacity: 1; }
+
+  .opt-icon {
+    font-size: 20px;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+  .opt-label {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    position: relative;
+    z-index: 1;
+    line-height: 1.3;
+  }
+  .opt.selected .opt-label { font-weight: 500; color: var(--terracotta); }
+
+  .check {
+    margin-left: auto;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .opt.selected .check {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+  }
+  .check-inner {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .opt.selected .check-inner { opacity: 1; }
+
+  /* Multi-select badge */
+  .multi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sage);
+    background: rgba(122,158,126,0.12);
+    border-radius: 99px;
+    padding: 3px 10px;
+    margin-bottom: 16px;
+  }
+
+  /* Text input fields */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .input-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .input-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+  }
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-wrap:focus-within {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 3px rgba(196,85,42,0.08);
+  }
+  .input-icon { font-size: 18px; flex-shrink: 0; }
+  .input-wrap input {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    width: 100%;
+  }
+  .input-wrap input::placeholder { color: #BDB0A4; }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 32px;
+  }
+  .btn-back {
+    font-size: 13px;
+    color: var(--warm-grey);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    transition: color 0.2s;
+  }
+  .btn-back:hover { color: var(--ink); }
+  .btn-back:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-next {
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    letter-spacing: 0.02em;
+  }
+  .btn-next:hover { background: var(--terracotta-light); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+  /* Slide animation */
+  .slide-enter { animation: slideIn 0.35s cubic-bezier(0.4,0,0.2,1) forwards; }
+  .slide-exit  { animation: slideOut 0.25s cubic-bezier(0.4,0,0.2,1) forwards; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideOut {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(-30px); }
+  }
+  @keyframes slideInBack {
+    from { opacity: 0; transform: translateX(-30px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .slide-enter-back { animation: slideInBack 0.35s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+  /* Summary screen */
+  .summary { display: none; }
+  .summary.active { display: block; }
+
+  .summary-header {
+    text-align: center;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .summary-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+  .summary-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .summary-sub {
+    font-size: 14px;
+    color: var(--warm-grey);
+    font-weight: 300;
+  }
+
+  .summary-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .summary-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .summary-q {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--warm-grey);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    min-width: 130px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .summary-a {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 400;
+    flex: 1;
+  }
+
+  .btn-submit {
+    width: 100%;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 14px;
+    padding: 18px;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-submit:hover { background: #2E2010; transform: translateY(-1px); }
+
+  .btn-edit {
+    width: 100%;
+    margin-top: 10px;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--warm-grey);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-edit:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+  /* Thank you */
+  .thankyou {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .thankyou-icon { font-size: 52px; margin-bottom: 16px; }
+  .thankyou-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+  .thankyou-sub {
+    font-size: 15px;
+    color: var(--warm-grey);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 520px) {
+    .card { padding: 28px 22px 24px; }
+    .q-text { font-size: 19px; }
+    .options.grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <div class="brand-name">Pop Stall</div>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-meta">
+      <span class="progress-label">Your Setup</span>
+      <span class="progress-count" id="progressCount">1 of 8</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:12.5%"></div>
+    </div>
+  </div>
+
+  <div class="card" id="formCard">
+
+    <!-- Q1 -->
+    <div class="q-slide" id="q1">
+      <div class="q-number">Question 01</div>
+      <div class="q-text">What best describes your stall?</div>
+      <div class="q-hint">This shapes everything we recommend for you.</div>
+      <div class="options grid-2">
+        <div class="opt" data-q="1" data-v="Handmade / Crafts">
+          <span class="opt-icon">🧶</span>
+          <span class="opt-label">Handmade / Crafts</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="1" data-v="Food & Beverage">
+          <span class="opt-icon">🍜</span>
+          <span class="opt-label">Food & Beverage</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="1" data-v="Vintage / Thrift">
+          <span class="opt-icon">🪷</span>
+          <span class="opt-label">Vintage / Thrift</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="1" data-v="Plants & Flowers">
+          <span class="opt-icon">🌿</span>
+          <span class="opt-label">Plants & Flowers</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="1" data-v="Art & Prints">
+          <span class="opt-icon">🖼️</span>
+          <span class="opt-label">Art & Prints</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="1" data-v="Other">
+          <span class="opt-icon">✦</span>
+          <span class="opt-label">Something else</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-slide" id="q2" style="display:none">
+      <div class="q-number">Question 02</div>
+      <div class="q-text">How long have you been doing pop-ups?</div>
+      <div class="q-hint">Helps us calibrate how much hand-holding vs. power you need.</div>
+      <div class="options">
+        <div class="opt" data-q="2" data-v="Just starting out">
+          <span class="opt-icon">🌱</span>
+          <span class="opt-label">Just starting out</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="2" data-v="Less than a year">
+          <span class="opt-icon">📅</span>
+          <span class="opt-label">Less than a year</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="2" data-v="1–3 years">
+          <span class="opt-icon">📈</span>
+          <span class="opt-label">1–3 years</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="2" data-v="3+ years">
+          <span class="opt-icon">🏆</span>
+          <span class="opt-label">3+ years — I'm a veteran</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-slide" id="q3" style="display:none">
+      <div class="q-number">Question 03</div>
+      <div class="q-text">How often do you run a pop-up?</div>
+      <div class="q-hint">Casual or full-time — we'll meet you where you are.</div>
+      <div class="options">
+        <div class="opt" data-q="3" data-v="Once in a while">
+          <span class="opt-icon">🌙</span>
+          <span class="opt-label">Once in a while</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="3" data-v="Monthly">
+          <span class="opt-icon">🗓️</span>
+          <span class="opt-label">Monthly</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="3" data-v="Weekly">
+          <span class="opt-icon">⚡</span>
+          <span class="opt-label">Weekly</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="3" data-v="Multiple times a week">
+          <span class="opt-icon">🔥</span>
+          <span class="opt-label">Multiple times a week</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4 (multi-select) -->
+    <div class="q-slide" id="q4" style="display:none">
+      <div class="q-number">Question 04</div>
+      <div class="q-text">What's your biggest pain point right now?</div>
+      <span class="multi-badge">✦ Pick up to 2</span>
+      <div class="options">
+        <div class="opt multi" data-q="4" data-v="Tracking sales">
+          <span class="opt-icon">📊</span>
+          <span class="opt-label">Tracking sales</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="4" data-v="Managing inventory">
+          <span class="opt-icon">📦</span>
+          <span class="opt-label">Managing inventory</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="4" data-v="Finding events / markets">
+          <span class="opt-icon">📍</span>
+          <span class="opt-label">Finding events / markets</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="4" data-v="Pricing my products">
+          <span class="opt-icon">🏷️</span>
+          <span class="opt-label">Pricing my products right</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="4" data-v="Handling payments">
+          <span class="opt-icon">💳</span>
+          <span class="opt-label">Handling payments smoothly</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="4" data-v="Staying organised">
+          <span class="opt-icon">🗂️</span>
+          <span class="opt-label">Staying organised overall</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5 (multi-select) -->
+    <div class="q-slide" id="q5" style="display:none">
+      <div class="q-number">Question 05</div>
+      <div class="q-text">Do you sell anywhere outside pop-ups?</div>
+      <span class="multi-badge">✦ Select all that apply</span>
+      <div class="options">
+        <div class="opt multi" data-q="5" data-v="Instagram / Social media">
+          <span class="opt-icon">📸</span>
+          <span class="opt-label">Instagram / Social media</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="5" data-v="Etsy / Online store">
+          <span class="opt-icon">🛍️</span>
+          <span class="opt-label">Etsy / Online store</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="5" data-v="WhatsApp orders">
+          <span class="opt-icon">💬</span>
+          <span class="opt-label">WhatsApp orders</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt multi" data-q="5" data-v="No, only in person">
+          <span class="opt-icon">🙅</span>
+          <span class="opt-label">No, only in person</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-slide" id="q6" style="display:none">
+      <div class="q-number">Question 06</div>
+      <div class="q-text">How do you currently track your sales?</div>
+      <div class="q-hint">No wrong answer — we just want to start where you are.</div>
+      <div class="options">
+        <div class="opt" data-q="6" data-v="Pen & paper">
+          <span class="opt-icon">✏️</span>
+          <span class="opt-label">Pen & paper</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="6" data-v="Phone notes / spreadsheet">
+          <span class="opt-icon">📱</span>
+          <span class="opt-label">Phone notes / spreadsheet</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="6" data-v="A separate app">
+          <span class="opt-icon">🔧</span>
+          <span class="opt-label">A separate app</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="6" data-v="I don't really track">
+          <span class="opt-icon">🤷</span>
+          <span class="opt-label">Honestly, I don't really track</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q-slide" id="q7" style="display:none">
+      <div class="q-number">Question 07</div>
+      <div class="q-text">What would make the biggest difference for you?</div>
+      <div class="q-hint">Your north star — tells us what to put front and centre.</div>
+      <div class="options">
+        <div class="opt" data-q="7" data-v="Making more sales">
+          <span class="opt-icon">💰</span>
+          <span class="opt-label">Making more sales</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="7" data-v="Being more organised">
+          <span class="opt-icon">🧩</span>
+          <span class="opt-label">Being more organised</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="7" data-v="Saving time">
+          <span class="opt-icon">⏱️</span>
+          <span class="opt-label">Saving time</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="7" data-v="Growing my business">
+          <span class="opt-icon">🚀</span>
+          <span class="opt-label">Growing my business</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="7" data-v="Just keeping things simple">
+          <span class="opt-icon">☕</span>
+          <span class="opt-label">Just keeping things simple</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q-slide" id="q8" style="display:none">
+      <div class="q-number">Question 08</div>
+      <div class="q-text">When you need business advice, where do you usually turn?</div>
+      <div class="q-hint">Pricing, what's selling, what to stock — how do you figure it out?</div>
+      <div class="options">
+        <div class="opt" data-q="8" data-v="I ask ChatGPT / an AI tool">
+          <span class="opt-icon">🤖</span>
+          <span class="opt-label">I ask ChatGPT / an AI tool</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="8" data-v="I figure it out myself">
+          <span class="opt-icon">🧠</span>
+          <span class="opt-label">I figure it out myself</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="8" data-v="I ask other sellers / community">
+          <span class="opt-icon">🤝</span>
+          <span class="opt-label">I ask other sellers / community</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="8" data-v="I don't really analyse it">
+          <span class="opt-icon">😅</span>
+          <span class="opt-label">I don't really analyse it</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+        <div class="opt" data-q="8" data-v="A mix of everything">
+          <span class="opt-icon">🎛️</span>
+          <span class="opt-label">A mix of everything</span>
+          <div class="check"><div class="check-inner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="q-slide" id="q9" style="display:none">
+      <div class="q-number">Question 09</div>
+      <div class="q-text">Last step — let's put a name to the stall.</div>
+      <div class="q-hint">So we can make this feel personal from day one.</div>
+      <div class="input-group">
+        <div class="input-field">
+          <div class="input-label">Your Name</div>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="inputName" placeholder="e.g. Priya Sharma" autocomplete="name" />
+          </div>
+        </div>
+        <div class="input-field">
+          <div class="input-label">Business Name</div>
+          <div class="input-wrap">
+            <span class="input-icon">🏪</span>
+            <input type="text" id="inputBusiness" placeholder="e.g. Bloom & Thread" autocomplete="organization" />
+          </div>
+        </div>
+        <div class="input-field">
+          <div class="input-label">Phone Number</div>
+          <div class="input-wrap">
+            <span class="input-icon">📞</span>
+            <input type="tel" id="inputPhone" placeholder="e.g. +91 98765 43210" autocomplete="tel" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="q-slide summary" id="qSummary" style="display:none">
+      <div class="summary-header">
+        <div class="summary-icon">🛖</div>
+        <div class="summary-title">Here's what you told us</div>
+        <div class="summary-sub">Take a look before we set up your stall.</div>
+      </div>
+      <div class="summary-answers" id="summaryContent"></div>
+      <button class="btn-submit" id="btnSubmit">Are you sure you want to submit?</button>
+      <button class="btn-edit" id="btnEdit">← Edit my answers</button>
+    </div>
+
+    <!-- Thank you -->
+    <div class="q-slide" id="qThankyou" style="display:none">
+      <div class="thankyou">
+        <div class="thankyou-title" id="thankyouName">Thank you.</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav" id="formNav">
+      <button class="btn-back" id="btnBack" disabled>← Back</button>
+      <button class="btn-next" id="btnNext" disabled>Continue →</button>
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /shell -->
+
+<script>
+  const TOTAL = 9;
+  let current = 1;
+  const answers = {};
+
+  const multiMax = { 4: 2 };
+
+  function getSlide(n) {
+    if (n === 'summary') return document.getElementById('qSummary');
+    if (n === 'thankyou') return document.getElementById('qThankyou');
+    return document.getElementById('q' + n);
+  }
+
+  function updateProgress() {
+    const fill = Math.round((current / TOTAL) * 100);
+    document.getElementById('progressFill').style.width = fill + '%';
+    document.getElementById('progressCount').textContent = current + ' of ' + TOTAL;
+  }
+
+  function updateNav() {
+    const nextBtn = document.getElementById('btnNext');
+    const backBtn = document.getElementById('btnBack');
+    backBtn.disabled = current === 1;
+
+    const q = current;
+
+    if (q === 9) {
+      const name = document.getElementById('inputName').value.trim();
+      const biz  = document.getElementById('inputBusiness').value.trim();
+      const phone = document.getElementById('inputPhone').value.trim();
+      nextBtn.disabled = !(name && biz && phone);
+      return;
+    }
+
+    const isMulti = document.querySelector(`#q${q} .opt.multi`) !== null;
+    if (isMulti) {
+      const selected = answers[q] ? answers[q].length : 0;
+      nextBtn.disabled = selected === 0;
+    } else {
+      nextBtn.disabled = !answers[q];
+    }
+  }
+
+  function showSlide(n, direction) {
+    const all = document.querySelectorAll('.q-slide');
+    all.forEach(s => s.style.display = 'none');
+    const slide = getSlide(n);
+    slide.style.display = 'block';
+    slide.className = 'q-slide ' + (direction === 'back' ? 'slide-enter-back' : 'slide-enter');
+    if (n === 'summary' || n === 'thankyou') {
+      document.getElementById('formNav').style.display = 'none';
+      document.getElementById('progressWrap').style.display = 'none';
+    } else {
+      document.getElementById('formNav').style.display = 'flex';
+      document.getElementById('progressWrap').style.display = 'block';
+    }
+  }
+
+  function buildSummary() {
+    const labels = {
+      1: 'Stall type',
+      2: 'Experience',
+      3: 'Frequency',
+      4: 'Pain points',
+      5: 'Other channels',
+      6: 'Sales tracking',
+      7: 'Biggest goal',
+      8: 'Business advice',
+      9: 'Contact'
+    };
+    const container = document.getElementById('summaryContent');
+    container.innerHTML = '';
+    for (let i = 1; i <= TOTAL; i++) {
+      let display;
+      if (i === 9) {
+        const name = document.getElementById('inputName').value.trim();
+        const biz  = document.getElementById('inputBusiness').value.trim();
+        const phone = document.getElementById('inputPhone').value.trim();
+        display = `${name} · ${biz} · ${phone}`;
+      } else {
+        const val = answers[i];
+        display = Array.isArray(val) ? val.join(', ') : (val || '—');
+      }
+      const row = document.createElement('div');
+      row.className = 'summary-row';
+      row.innerHTML = `<div class="summary-q">${labels[i]}</div><div class="summary-a">${display}</div>`;
+      container.appendChild(row);
+    }
+  }
+
+  // Live validation for Q9 inputs
+  ['inputName','inputBusiness','inputPhone'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      if (current === 9) updateNav();
+    });
+  });
+
+  // Option click handler
+  document.querySelectorAll('.opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const q = parseInt(opt.dataset.q);
+      const v = opt.dataset.v;
+      const isMulti = opt.classList.contains('multi');
+
+      if (isMulti) {
+        const max = multiMax[q] || 99;
+        if (!answers[q]) answers[q] = [];
+
+        if (opt.classList.contains('selected')) {
+          answers[q] = answers[q].filter(x => x !== v);
+          opt.classList.remove('selected');
+        } else {
+          if (answers[q].length < max) {
+            answers[q].push(v);
+            opt.classList.add('selected');
+          }
+        }
+      } else {
+        document.querySelectorAll(`[data-q="${q}"]`).forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        answers[q] = v;
+      }
+
+      updateNav();
+    });
+  });
+
+  document.getElementById('btnNext').addEventListener('click', () => {
+    if (current < TOTAL) {
+      current++;
+      showSlide(current, 'forward');
+      updateProgress();
+      updateNav();
+    } else {
+      buildSummary();
+      showSlide('summary', 'forward');
+    }
+  });
+
+  document.getElementById('btnBack').addEventListener('click', () => {
+    if (current > 1) {
+      current--;
+      showSlide(current, 'back');
+      updateProgress();
+      updateNav();
+    }
+  });
+
+  document.getElementById('btnSubmit').addEventListener('click', () => {
+    const name     = document.getElementById('inputName').value.trim();
+    const business = document.getElementById('inputBusiness').value.trim();
+    const phone    = document.getElementById('inputPhone').value.trim();
+
+    const payload = {
+      name:     name,
+      business: business,
+      phone:    phone,
+      q1: answers[1] || '',
+      q2: answers[2] || '',
+      q3: answers[3] || '',
+      q4: Array.isArray(answers[4]) ? answers[4].join(', ') : (answers[4] || ''),
+      q5: Array.isArray(answers[5]) ? answers[5].join(', ') : (answers[5] || ''),
+      q6: answers[6] || '',
+      q7: answers[7] || '',
+      q8: answers[8] || ''
+    };
+
+    fetch('https://formspree.io/f/xjglpvwl', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(err => console.error('Submit error:', err));
+
+    showSlide('thankyou', 'forward');
+    document.getElementById('thankyouName').textContent = 'Thank you.';
+  });
+
+  document.getElementById('btnEdit').addEventListener('click', () => {
+    current = 1;
+    showSlide(1, 'back');
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('formNav').style.display = 'flex';
+    updateProgress();
+    updateNav();
+  });
+
+  // Init
+  updateProgress();
+  updateNav();
+</script>
+</body>
+</html>
